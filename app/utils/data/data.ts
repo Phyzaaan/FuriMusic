@@ -220,8 +220,10 @@ export async function fetchArtistsRange(
   });
 }
 
-export async function fetchSongById(id: number[]) {
+export async function fetchSongById(ids: number[]) {
   const supabase = createClient();
+
+  const orderMap = new Map(ids.map((id, idx) => [id, idx]));
 
   const { data: Song, error } = await supabase
     .from("Songs")
@@ -234,8 +236,8 @@ export async function fetchSongById(id: number[]) {
       duration,
       song_artists(Artists(name, id))
     `,
-    ).order("name", { ascending: true })
-    .in("id", id);
+  )
+  .in("id", ids);
 
   if (error) {
     console.error("Error fetching song by Id:", error.details);
@@ -265,7 +267,7 @@ export async function fetchSongById(id: number[]) {
       }
       return [{ id: 0, name: "Unknown Artist" }];
     }),
-  }));
+  })).sort((a, b) =>  (orderMap.get(a.id) ?? Infinity) - (orderMap.get(b.id) ?? Infinity));
 }
 
 export async function fetchPlaylistInfo(id: number) {
