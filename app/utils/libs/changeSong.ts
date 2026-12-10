@@ -1,6 +1,5 @@
 import { loadSong } from "./playSong";
 import { Song } from "../data/type";
-import { furiLog } from "./debug";
 
 export function handleNextSong(
   currTrack: Song | null,
@@ -12,11 +11,6 @@ export function handleNextSong(
   const nextIndex = (currIndex + 1) % queue.length;
 
   const nextSong = queue[nextIndex];
-
-  furiLog("track-selected", {
-    name: nextSong.name,
-    source: nextSong.blobUrl ? "blob" : "supabase",
-  });
 
   loadSong(nextSong, true);
 

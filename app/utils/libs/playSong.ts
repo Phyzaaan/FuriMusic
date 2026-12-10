@@ -2,7 +2,6 @@
 import formatArtists from "./formatArtists";
 
 import { Song } from "../data/type";
-import { furiLog } from "./debug";
 
 let audioInstance: HTMLAudioElement | null = null;
 
@@ -69,19 +68,6 @@ export async function playSong(): Promise<boolean> {
 
   } catch (error) {
     const mediaError = audioInstance.error;
-
-    furiLog("play-rejected", {
-      errorName:
-        error instanceof Error ? error.name : "Unknown",
-      errorMessage:
-        error instanceof Error ? error.message : String(error),
-
-      mediaErrorCode: mediaError?.code ?? null,
-      mediaErrorMessage: mediaError?.message ?? null,
-
-      networkState: audioInstance.networkState,
-      readyState: audioInstance.readyState,
-    });
 
     if ("mediaSession" in navigator) {
       navigator.mediaSession.playbackState = "paused";

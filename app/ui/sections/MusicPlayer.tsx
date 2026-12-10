@@ -19,7 +19,6 @@ import Lyrics from "./Lyrics";
 import SongEditor from "./SongEditor";
 import AddToPlaylistModal from "../components/AddToPlaylistModal";
 import { prewarmTrack } from "@/app/utils/libs/playerUtils";
-import { furiLog } from "@/app/utils/libs/debug";
 
 export default function MusicPlayer() {
   const { currTrack, setCurrTrack, queue, repeat, setRepeat, isPlaying, setFav, fav, isAdmin } = useMusic();
@@ -28,38 +27,7 @@ export default function MusicPlayer() {
     return currTrack && fav.some(track => track.id === currTrack.id);
   }, [currTrack, fav]);
 
-  const audioInstance = useMemo(() => {
-    const audio = getAudioInstance();
-    const events = [
-      "loadstart",
-      "loadedmetadata",
-      "loadeddata",
-      "canplay",
-      "playing",
-      "waiting",
-      "stalled",
-      "suspend",
-      "error",
-      "ended",
-      "pause",
-    ];
-
-    events.forEach((event) => {
-      audio?.addEventListener(event, () => {
-        furiLog(`audio-${event}`, {
-          src: audio.currentSrc,
-          paused: audio.paused,
-          ended: audio.ended,
-          currentTime: audio.currentTime,
-          readyState: audio.readyState,
-          networkState: audio.networkState,
-          error: audio.error,
-          visibility: document.visibilityState,
-        })
-      });
-    });
-    return audio;
-  }, []);
+  const audioInstance = useMemo(() => getAudioInstance(), []);
 
   const [currTime, setCurrTime] = useState(0.0);
   const [duration, setDuration] = useState(0);
@@ -142,23 +110,11 @@ export default function MusicPlayer() {
 
     prefetching.current.add(nextSong.id);
 
-    furiLog("prefetch-start", {
-      track: nextSong.id,
-    });
-
     prewarmTrack(nextSong).then(blobUrl => {
       if (blobUrl) {
         nextSong.blobUrl = blobUrl;
-
-        furiLog("prefetch-complete", {
-          track: nextSong.id,
-        });
       } else {
         prefetching.current.delete(nextSong.id);
-
-        furiLog("prefetch-failed", {
-          track: nextSong.id,
-        });
       }
     });
   }, [currTrack?.id, queue, currTrack]);
